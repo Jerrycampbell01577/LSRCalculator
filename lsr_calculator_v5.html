@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LSR Business Model Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f9f9f9;color:#111;padding:24px 16px;min-height:100vh}
+@media(prefers-color-scheme:dark){body{background:#1a1a1a;color:#f0f0f0}}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f5;--border:#e0e0e0;--border2:#cccccc;
+  --t1:#111111;--t2:#555555;
+  --green:#2d7d2d;--red:#b02020;--amber:#8a5200;--blue:#0c447c;
+  --green-bg:#eaf3de;--red-bg:#fceaea;--amber-bg:#faf0dc;--blue-bg:#e6f1fb;
+  --green-border:#3b7a1a;--red-border:#a32d2d;--amber-border:#854f0b;--blue-border:#185fa5;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#242424;--bg2:#2e2e2e;--border:#3a3a3a;--border2:#4a4a4a;
+  --t1:#f0f0f0;--t2:#aaaaaa;
+  --green:#97c459;--red:#f09595;--amber:#ef9f27;--blue:#b5d4f4;
+  --green-bg:#173404;--red-bg:#501313;--amber-bg:#412402;--blue-bg:#042c53;
+  --green-border:#3b6d11;--red-border:#a32d2d;--amber-border:#854f0b;--blue-border:#185fa5;
+}}
+.container{max-width:760px;margin:0 auto;background:var(--bg);border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1{font-size:20px;font-weight:700;color:var(--t1);margin-bottom:4px}
+h2{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+p,li{font-size:12px;color:var(--t2);line-height:1.55}
+.subtitle{font-size:13px;color:var(--t2);margin-bottom:18px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+.tab{font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--t2);cursor:pointer;transition:all .15s}
+.tab:hover{background:var(--bg2);color:var(--t1)}
+.tab.on{background:var(--bg2);color:var(--t1);border-color:var(--t1)}
+.panel{display:none}.panel.on{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+.ir{margin-bottom:12px}
+.ir-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ir-label{font-size:11px;color:var(--t2)}
+.ir-val{font-size:13px;font-weight:700;color:var(--t1);min-width:76px;text-align:right}
+input[type=range]{width:100%;height:5px;accent-color:var(--blue-border);cursor:pointer}
+.ni{display:flex;align-items:center;gap:8px;margin-top:6px}
+.ni input[type=number]{width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg);color:var(--t1);font-size:12px;font-weight:600}
+.ni-pre{font-size:12px;color:var(--t2);white-space:nowrap}
+.tile{background:var(--bg2);border-radius:10px;padding:11px 13px;border:1px solid var(--border)}
+.tl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.tv{font-size:18px;font-weight:700;color:var(--t1);line-height:1.1}
+.tv.g{color:var(--green)}.tv.r{color:var(--red)}.tv.a{color:var(--amber)}.tv.b{color:var(--blue)}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 15px}
+.card.acc-b{border:2px solid var(--blue-border)}.card.acc-g{border:2px solid var(--green-border)}
+.ctitle{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.cdesc{font-size:11px;color:var(--t2);line-height:1.45}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;margin-bottom:6px}
+.bd-b{background:var(--blue-bg);color:var(--blue)}.bd-g{background:var(--green-bg);color:var(--green)}
+.bd-a{background:var(--amber-bg);color:var(--amber)}.bd-r{background:var(--red-bg);color:var(--red)}
+.pr{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:11px}
+.pr:last-child{border-bottom:none}
+.pr .lb{color:var(--t2)}.pr .vl{color:var(--t1);font-variant-numeric:tabular-nums;font-weight:600}
+.pr.tot{font-size:12px;font-weight:700;padding-top:6px}
+.pr.tot .vl.g{color:var(--green)}.pr.tot .vl.r{color:var(--red)}.pr.tot .vl.b{color:var(--blue)}
+.pr.gap{border:none;height:5px}
+.sbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+.sbox.g{border-color:var(--green-border)}.sbox.a{border-color:var(--amber-border)}
+.sbox.r{border-color:var(--red-border)}.sbox.b{border-color:var(--blue-border)}
+.sbox-title{font-size:12px;font-weight:700;margin-bottom:5px;color:var(--t1)}
+.sbox.g .sbox-title{color:var(--green)}.sbox.a .sbox-title{color:var(--amber)}
+.sbox.r .sbox-title{color:var(--red)}.sbox.b .sbox-title{color:var(--blue)}
+.band{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.band.a{border-color:var(--amber-border)}.band.b{border-color:var(--blue-border)}
+.mh{font-size:11px;font-weight:700;margin-bottom:10px}
+.mh-a{color:var(--amber)}.mh-b{color:var(--blue)}
+.pnl-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:560px){.pnl-wrap{grid-template-columns:1fr}}
+.pnl-box{background:var(--bg2);border-radius:12px;padding:13px 15px}
+.pnl-box.a{border:1px solid var(--amber-border)}.pnl-box.b{border:1px solid var(--blue-border)}
+.pnl-title{font-size:12px;font-weight:700;margin-bottom:10px}
+.pnl-box.a .pnl-title{color:var(--amber)}.pnl-box.b .pnl-title{color:var(--blue)}
+.roas-bar{flex:1;height:7px;border-radius:4px;background:var(--border);overflow:hidden}
+.roas-fill{height:100%;border-radius:4px;transition:width .2s,background .2s}
+.salary-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+.salary-table th{text-align:left;padding:7px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);border-bottom:2px solid var(--border)}
+.salary-table td{padding:6px 9px;border-bottom:1px solid var(--border);color:var(--t1);vertical-align:top}
+.salary-table tr:last-child td{border-bottom:none}
+.col-a{background:rgba(139,82,0,.06)}.col-b{background:rgba(12,68,124,.06)}
+@media(prefers-color-scheme:dark){.col-a{background:rgba(239,159,39,.08)}.col-b{background:rgba(181,212,244,.08)}}
+.note-box{font-size:11px;color:var(--t2);background:var(--bg2);border-radius:8px;padding:10px 12px;border:1px solid var(--border);margin-top:4px;line-height:1.5}
+hr{border:none;border-top:1px solid var(--border);margin:18px 0}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>LSR Business Model Calculator</h1>
+<p class="subtitle">Pricing · ad spend · ROAS · hourly rates · staffing · coach models — work through each tab left to right.</p>
+
+<div class="tabs">
+  <button class="tab on" onclick="show('pricing',this)">Pricing</button>
+  <button class="tab" onclick="show('ads',this)">Ads &amp; Revenue</button>
+  <button class="tab" onclick="show('staffing',this)">Staffing &amp; Rates</button>
+  <button class="tab" onclick="show('attach',this)">Attach Rates</button>
+  <button class="tab" onclick="show('pnl',this)">P&amp;L Comparison</button>
+  <button class="tab" onclick="show('coach-pay',this)">Coach Pay</button>
+  <button class="tab" onclick="show('burnout',this)">Coach Health</button>
+</div>
+
+<!-- ===== PRICING ===== -->
+<div id="pricing" class="panel on">
+  <div class="g2" style="margin-bottom:12px">
+    <div class="card acc-b">
+      <span class="badge bd-b">Core offer — closer sells</span>
+      <div class="ctitle">Foundation program</div>
+      <div class="cdesc" style="margin-bottom:8px">6 months · videos, group coaching (up to 12×/wk), Q&amp;A, community</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Price</span><span class="ir-val" id="dp-base">$3,500</span></div>
+        <input type="range" min="2500" max="6000" step="50" value="3500" id="p-base" oninput="calc()">
+      </div>
+      <div style="font-size:10px;color:var(--t2)">Closer earns 10% = <span id="dp-base-c" style="font-weight:700">$350</span></div>
+    </div>
+    <div class="card">
+      <span class="badge bd-a">Pkg 1 — closer sells at close</span>
+      <div class="ctitle">Get started strong</div>
+      <div class="cdesc" style="margin-bottom:8px">Months 1–2 · up to 3 calls/mo · 6 sessions total</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Price</span><span class="ir-val" id="dp-p1">$995</span></div>
+        <input type="range" min="500" max="2500" step="5" value="995" id="p-p1" oninput="calc()">
+      </div>
+      <div style="font-size:10px;color:var(--t2)">Closer earns 10% = <span id="dp-p1-c" style="font-weight:700">$99.50</span></div>
+    </div>
+    <div class="card">
+      <span class="badge bd-g">Pkg 2 — coach re-offers</span>
+      <div class="ctitle">Stay strong</div>
+      <div class="cdesc" style="margin-bottom:8px">Months 3–4 · coach re-offers at session 6</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Price</span><span class="ir-val" id="dp-p2">$995</span></div>
+        <input type="range" min="500" max="2500" step="5" value="995" id="p-p2" oninput="calc()">
+      </div>
+      <div style="font-size:10px;color:var(--t2)">Coach earns 10% = <span id="dp-p2-c" style="font-weight:700">$99.50</span></div>
+    </div>
+    <div class="card">
+      <span class="badge bd-g">Pkg 3 — coach re-offers</span>
+      <div class="ctitle">Live strong</div>
+      <div class="cdesc" style="margin-bottom:8px">Months 5–6 · coach re-offers at session 12</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Price</span><span class="ir-val" id="dp-p3">$995</span></div>
+        <input type="range" min="500" max="2500" step="5" value="995" id="p-p3" oninput="calc()">
+      </div>
+      <div style="font-size:10px;color:var(--t2)">Coach earns 10% = <span id="dp-p3-c" style="font-weight:700">$99.50</span></div>
+    </div>
+  </div>
+  <div class="card acc-g" style="margin-bottom:14px">
+    <span class="badge bd-g">All-in package — closer sells</span>
+    <div class="ctitle">Walk with you all the way through — 6 months personal coaching</div>
+    <div class="cdesc" style="margin-bottom:8px">18 sessions · max 3/mo · closer gets all commission · coach earns no commission (covered by salary)</div>
+    <div class="ir">
+      <div class="ir-top"><span class="ir-label">Price</span><span class="ir-val" id="dp-allin">$2,495</span></div>
+      <input type="range" min="1500" max="5000" step="5" value="2495" id="p-allin" oninput="calc()">
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:3px">
+      <div style="font-size:10px;color:var(--t2)">Closer earns 10% = <span id="dp-allin-c" style="font-weight:700">$249.50</span></div>
+      <div style="font-size:10px;color:var(--t2)">vs buying separately: <span id="dp-allin-sep" style="font-weight:700">$2,985</span></div>
+      <div id="dp-allin-status" style="font-size:10px;font-weight:700;color:var(--green)">Saves client $490 ✓</div>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="tile"><div class="tl">Combined pkgs 1+2+3</div><div class="tv" id="ps-combined">$2,985</div></div>
+    <div class="tile"><div class="tl">All-in saving</div><div class="tv" id="ps-saving">$490</div></div>
+    <div class="tile"><div class="tl">Max client value</div><div class="tv" id="ps-max">$6,485</div></div>
+    <div class="tile"><div class="tl">Closer max commission</div><div class="tv" id="ps-cmax">$599.50</div></div>
+  </div>
+</div>
+
+<!-- ===== ADS ===== -->
+<div id="ads" class="panel">
+  <h2>Ad spend &amp; revenue model</h2>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="sbox">
+      <div class="sbox-title">Facebook ad spend</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Monthly ad budget</span><span class="ir-val" id="o-ads">$160,000</span></div>
+        <input type="range" min="10000" max="300000" step="1000" value="160000" id="s-ads" oninput="calc()">
+      </div>
+      <div class="ni"><span class="ni-pre">Or type exact: $</span><input type="number" id="n-ads" value="160000" min="1000" max="999999" step="1000" oninput="syncNum('n-ads','s-ads',10000,300000);calc()"></div>
+    </div>
+    <div class="sbox">
+      <div class="sbox-title">Return on Ad Spend (ROAS)</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">ROAS multiplier (1.0 – 2.0)</span><span class="ir-val" id="o-roas">1.20×</span></div>
+        <input type="range" min="100" max="200" step="1" value="120" id="s-roas" oninput="calc()">
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+        <div class="roas-bar"><div class="roas-fill" id="roas-fill" style="width:20%;background:var(--amber)"></div></div>
+        <span id="roas-label" style="font-size:10px;font-weight:700;min-width:100px;text-align:right;color:var(--amber)">Marginal</span>
+      </div>
+      <div style="font-size:10px;color:var(--t2);margin-top:8px">Ad revenue: <span id="o-adrev" style="font-weight:700;color:var(--t1)">$192,000</span> &nbsp;|&nbsp; Ad P/L: <span id="o-adpl" style="font-weight:700">-$32,000</span></div>
+    </div>
+  </div>
+  <h2>New clients generated</h2>
+  <div class="sbox" style="margin-bottom:14px">
+    <div class="ir">
+      <div class="ir-top"><span class="ir-label">New clients per month</span><span class="ir-val" id="o-clients">65</span></div>
+      <input type="range" min="10" max="150" step="1" value="65" id="s-clients" oninput="calc()">
+    </div>
+    <div class="ni"><span class="ni-pre">Or type exact:</span><input type="number" id="n-clients" value="65" min="1" max="500" oninput="syncNum('n-clients','s-clients',10,150);calc()"></div>
+    <div style="font-size:10px;color:var(--t2);margin-top:10px">Cost per acquisition: <span id="o-cac" style="font-weight:700;color:var(--t1)">$2,462</span> &nbsp;|&nbsp; Base program revenue: <span id="o-baserev" style="font-weight:700;color:var(--t1)">$227,500</span></div>
+  </div>
+  <div class="g4">
+    <div class="tile"><div class="tl">Ad spend/mo</div><div class="tv" id="t-ads">$160K</div></div>
+    <div class="tile"><div class="tl">Ad revenue</div><div class="tv" id="t-adrev">$192K</div></div>
+    <div class="tile"><div class="tl">Cost per client</div><div class="tv" id="t-cac">$2,462</div></div>
+    <div class="tile"><div class="tl">Ad-only P/L</div><div class="tv a" id="t-adpl">-$32K</div></div>
+  </div>
+</div>
+
+<!-- ===== STAFFING ===== -->
+<div id="staffing" class="panel">
+  <h2>Hourly rates</h2>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="sbox">
+      <div class="sbox-title">Appointment setters</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Hourly rate</span><span class="ir-val" id="o-set-rate">$25/hr</span></div>
+        <input type="range" min="12" max="60" step="1" value="25" id="s-set-rate" oninput="calc()">
+      </div>
+      <div class="ni"><span class="ni-pre">$</span><input type="number" id="n-set-rate" value="25" min="10" max="100" oninput="syncNum('n-set-rate','s-set-rate',12,60);calc()"><span class="ni-pre">/hr</span></div>
+    </div>
+    <div class="sbox">
+      <div class="sbox-title">Admin staff</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Hourly rate</span><span class="ir-val" id="o-adm-rate">$25/hr</span></div>
+        <input type="range" min="12" max="60" step="1" value="25" id="s-adm-rate" oninput="calc()">
+      </div>
+      <div class="ni"><span class="ni-pre">$</span><input type="number" id="n-adm-rate" value="25" min="10" max="100" oninput="syncNum('n-adm-rate','s-adm-rate',12,60);calc()"><span class="ni-pre">/hr</span></div>
+    </div>
+    <div class="sbox">
+      <div class="sbox-title">Closer commission</div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">Commission %</span><span class="ir-val" id="o-closer-pct">10%</span></div>
+        <input type="range" min="5" max="25" step="1" value="10" id="s-closer-pct" oninput="calc()">
+      </div>
+      <div style="font-size:10px;color:var(--t2);margin-top:8px">Earns on: base program + pkg 1 + all-in</div>
+    </div>
+  </div>
+  <h2>Headcount &amp; fixed costs</h2>
+  <div class="g2" style="margin-bottom:14px">
+    <div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Appt setters (#)</span><span class="ir-val" id="o-setters">3</span></div><input type="range" min="1" max="10" step="1" value="3" id="s-setters" oninput="calc()"></div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Setter hours/day each</span><span class="ir-val" id="o-sethrs">6 hrs</span></div><input type="range" min="2" max="10" step="1" value="6" id="s-sethrs" oninput="calc()"></div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Admin staff (#)</span><span class="ir-val" id="o-admins">3</span></div><input type="range" min="1" max="8" step="1" value="3" id="s-admins" oninput="calc()"></div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Admin hours/day each</span><span class="ir-val" id="o-admhrs">5 hrs</span></div><input type="range" min="2" max="8" step="1" value="5" id="s-admhrs" oninput="calc()"></div>
+    </div>
+    <div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Owner draw/month</span><span class="ir-val" id="o-owner">$15,000</span></div><input type="range" min="3000" max="40000" step="500" value="15000" id="s-owner" oninput="calc()"></div>
+      <div class="ni" style="margin-top:-6px;margin-bottom:10px"><span class="ni-pre">$</span><input type="number" id="n-owner" value="15000" min="0" max="100000" step="500" oninput="syncNum('n-owner','s-owner',3000,40000);calc()"></div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Head coach salary/month</span><span class="ir-val" id="o-hc">$4,000</span></div><input type="range" min="2500" max="8000" step="250" value="4000" id="s-hc" oninput="calc()"></div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Platform + tools/month</span><span class="ir-val" id="o-platform">$2,500</span></div><input type="range" min="500" max="8000" step="250" value="2500" id="s-platform" oninput="calc()"></div>
+      <div class="ir"><div class="ir-top"><span class="ir-label">Misc / contingency</span><span class="ir-val" id="o-misc">$2,000</span></div><input type="range" min="500" max="8000" step="250" value="2000" id="s-misc" oninput="calc()"></div>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="tile"><div class="tl">Setter cost/mo</div><div class="tv" id="st-set">—</div></div>
+    <div class="tile"><div class="tl">Admin cost/mo</div><div class="tv" id="st-adm">—</div></div>
+    <div class="tile"><div class="tl">Fixed overhead</div><div class="tv" id="st-fix">—</div></div>
+    <div class="tile"><div class="tl">Total non-coach</div><div class="tv" id="st-tot">—</div></div>
+  </div>
+</div>
+
+<!-- ===== ATTACH ===== -->
+<div id="attach" class="panel">
+  <h2>Coaching attach rates</h2>
+  <div class="g2" style="margin-bottom:14px">
+    <div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">% who buy pkg 1 at close</span><span class="ir-val" id="o-p1r">20%</span></div>
+        <input type="range" min="5" max="80" step="5" value="20" id="s-p1r" oninput="calc()">
+        <div style="font-size:10px;color:var(--t2);margin-top:2px">Clients this month: <span id="o-p1c" style="font-weight:700">13</span></div>
+      </div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">% of pkg 1 → buy pkg 2</span><span class="ir-val" id="o-p2r">20%</span></div>
+        <input type="range" min="5" max="90" step="5" value="20" id="s-p2r" oninput="calc()">
+        <div style="font-size:10px;color:var(--t2);margin-top:2px">Clients this month: <span id="o-p2c" style="font-weight:700">3</span></div>
+      </div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">% of pkg 2 → buy pkg 3</span><span class="ir-val" id="o-p3r">20%</span></div>
+        <input type="range" min="5" max="90" step="5" value="20" id="s-p3r" oninput="calc()">
+        <div style="font-size:10px;color:var(--t2);margin-top:2px">Clients this month: <span id="o-p3c" style="font-weight:700">1</span></div>
+      </div>
+      <div class="ir">
+        <div class="ir-top"><span class="ir-label">% who buy all-in at close</span><span class="ir-val" id="o-allinr">10%</span></div>
+        <input type="range" min="0" max="50" step="5" value="10" id="s-allinr" oninput="calc()">
+        <div style="font-size:10px;color:var(--t2);margin-top:2px">Clients this month: <span id="o-allinc" style="font-weight:700">7</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="sbox" style="margin-bottom:10px">
+        <div class="sbox-title">Monthly coaching revenue</div>
+        <div class="pr"><span class="lb">Pkg 1 — get started strong</span><span class="vl" id="at-p1r">—</span></div>
+        <div class="pr"><span class="lb">Pkg 2 — stay strong</span><span class="vl" id="at-p2r">—</span></div>
+        <div class="pr"><span class="lb">Pkg 3 — live strong</span><span class="vl" id="at-p3r">—</span></div>
+        <div class="pr"><span class="lb">All-in coaching</span><span class="vl" id="at-allinr">—</span></div>
+        <div class="pr tot"><span class="lb">Total coaching revenue</span><span class="vl g" id="at-tot">—</span></div>
+      </div>
+      <div class="sbox">
+        <div class="sbox-title">Commission breakdown</div>
+        <div class="pr"><span class="lb">Closer commissions</span><span class="vl" id="at-cc">—</span></div>
+        <div class="pr"><span class="lb">Coach commissions (pkgs 2+3)</span><span class="vl" id="at-coc">—</span></div>
+        <div class="pr"><span class="lb">Avg revenue per client</span><span class="vl" id="at-arpc">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note-box"><strong style="color:var(--t1)">Note:</strong> Pkg 1 and all-in are alternative close paths — a client won't take both. Combined attach above 70% is aggressive. Defaults here (20%+10% = 30% total) are conservative and reflect a realistic starting point before your closer is fully trained on the offer.</div>
+</div>
+
+<!-- ===== P&L ===== -->
+<div id="pnl" class="panel">
+  <h2>Model A — 8 calls/day per coach</h2>
+  <div class="band a" style="margin-bottom:12px">
+    <div class="mh mh-a">Model A coach inputs</div>
+    <div class="g2">
+      <div>
+        <div class="ir"><div class="ir-top"><span class="ir-label">Number of coaches</span><span class="ir-val" id="oa-n">4</span></div><input type="range" min="1" max="25" step="1" value="4" id="a-n" oninput="calc()"></div>
+        <div class="ir"><div class="ir-top"><span class="ir-label">Coach base pay/month</span><span class="ir-val" id="oa-base">$3,000</span></div><input type="range" min="1500" max="6000" step="250" value="3000" id="a-base" oninput="calc()"></div>
+      </div>
+      <div>
+        <div class="ir"><div class="ir-top"><span class="ir-label">Active coaching clients/coach</span><span class="ir-val" id="oa-act">60</span></div><input type="range" min="10" max="120" step="5" value="60" id="a-act" oninput="calc()"></div>
+        <div style="font-size:10px;color:var(--t2);margin-top:5px">Team: <span id="oa-cap" style="font-weight:700;color:var(--t1)">240 active clients</span> · <span id="oa-calls" style="font-weight:700;color:var(--t1)">32 calls/day</span></div>
+      </div>
+    </div>
+  </div>
+  <h2>Model B — 5–6 calls/day per coach</h2>
+  <div class="band b" style="margin-bottom:14px">
+    <div class="mh mh-b">Model B coach inputs</div>
+    <div class="g2">
+      <div>
+        <div class="ir"><div class="ir-top"><span class="ir-label">Number of coaches</span><span class="ir-val" id="ob-n">4</span></div><input type="range" min="1" max="30" step="1" value="4" id="b-n" oninput="calc()"></div>
+        <div class="ir"><div class="ir-top"><span class="ir-label">Coach base pay/month</span><span class="ir-val" id="ob-base">$3,000</span></div><input type="range" min="1500" max="6000" step="250" value="3000" id="b-base" oninput="calc()"></div>
+      </div>
+      <div>
+        <div class="ir"><div class="ir-top"><span class="ir-label">Active coaching clients/coach</span><span class="ir-val" id="ob-act">40</span></div><input type="range" min="10" max="80" step="5" value="40" id="b-act" oninput="calc()"></div>
+        <div style="font-size:10px;color:var(--t2);margin-top:5px">Team: <span id="ob-cap" style="font-weight:700;color:var(--t1)">160 active clients</span> · <span id="ob-calls" style="font-weight:700;color:var(--t1)">24 calls/day</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pnl-wrap">
+    <div class="pnl-box a"><div class="pnl-title">Model A — 8 calls/day</div><div id="pnl-a"></div></div>
+    <div class="pnl-box b"><div class="pnl-title">Model B — 5–6 calls/day</div><div id="pnl-b"></div></div>
+  </div>
+  <div class="g4" style="margin-bottom:12px">
+    <div class="tile"><div class="tl">Model A net/mo</div><div class="tv" id="ch-anet">—</div></div>
+    <div class="tile"><div class="tl">Model A margin</div><div class="tv" id="ch-amarg">—</div></div>
+    <div class="tile"><div class="tl">Model B net/mo</div><div class="tv" id="ch-bnet">—</div></div>
+    <div class="tile"><div class="tl">Model B margin</div><div class="tv" id="ch-bmarg">—</div></div>
+  </div>
+  <div id="pnl-verdict"></div>
+</div>
+
+<!-- ===== COACH PAY ===== -->
+<div id="coach-pay" class="panel">
+  <h2>Coach salary — 8 calls/day vs 5–6 calls/day</h2>
+  <p style="margin-bottom:14px">What an individual coach earns per month under each model. Adjust base pay and client load on the P&amp;L tab. Upsell commissions are estimated from the attach rates set on the Attach Rates tab.</p>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="sbox a">
+      <div class="sbox-title">Model A — 8 calls/day</div>
+      <div class="pr"><span class="lb">Base salary</span><span class="vl" id="cp-a-base">$3,000</span></div>
+      <div class="pr"><span class="lb">Active client bonus (<span id="cp-a-act">60</span> × $10)</span><span class="vl" id="cp-a-bonus">$600</span></div>
+      <div class="pr"><span class="lb">Upsell commissions (est.)</span><span class="vl" id="cp-a-comm">—</span></div>
+      <div class="pr tot"><span class="lb">Total monthly est.</span><span class="vl b" id="cp-a-total">—</span></div>
+      <div class="pr"><span class="lb">Annualized</span><span class="vl" id="cp-a-annual">—</span></div>
+      <div class="pr"><span class="lb">Hourly equiv. (165 hrs/mo)</span><span class="vl" id="cp-a-hrly">—</span></div>
+      <div style="margin-top:10px;font-size:10px;color:var(--t2)">Actual hours/day: ~7.5–8 hrs &nbsp;·&nbsp; Effective hourly rate is often lower than it appears</div>
+    </div>
+    <div class="sbox b">
+      <div class="sbox-title">Model B — 5–6 calls/day</div>
+      <div class="pr"><span class="lb">Base salary</span><span class="vl" id="cp-b-base">$3,000</span></div>
+      <div class="pr"><span class="lb">Active client bonus (<span id="cp-b-act">40</span> × $10)</span><span class="vl" id="cp-b-bonus">$400</span></div>
+      <div class="pr"><span class="lb">Upsell commissions (est.)</span><span class="vl" id="cp-b-comm">—</span></div>
+      <div class="pr tot"><span class="lb">Total monthly est.</span><span class="vl b" id="cp-b-total">—</span></div>
+      <div class="pr"><span class="lb">Annualized</span><span class="vl" id="cp-b-annual">—</span></div>
+      <div class="pr"><span class="lb">Hourly equiv. (132 hrs/mo)</span><span class="vl" id="cp-b-hrly">—</span></div>
+      <div style="margin-top:10px;font-size:10px;color:var(--t2)">Actual hours/day: ~5.5–6.5 hrs &nbsp;·&nbsp; Sustainable long-term load</div>
+    </div>
+  </div>
+  <h2>Side-by-side breakdown</h2>
+  <table class="salary-table">
+    <thead>
+      <tr>
+        <th style="width:40%">Component</th>
+        <th class="col-a" style="width:30%">Model A · 8 calls/day</th>
+        <th class="col-b" style="width:30%">Model B · 5–6 calls/day</th>
+      </tr>
+    </thead>
+    <tbody id="salary-tbody"></tbody>
+  </table>
+  <div class="sbox" style="margin-top:16px">
+    <div class="sbox-title">What these numbers mean for recruiting and retention</div>
+    <p>A coach in Model A earns more in raw dollars (higher active client bonus from a larger roster) but works a 7.5–8 hour emotionally demanding day. A coach in Model B earns slightly less in bonus but works a 5.5–6.5 hour day — closer to what a $40–50K professional role typically pays per effective hour. The coach who stays for 2 years is worth far more than the coach who earns $200 more per month but burns out in 6.</p>
+  </div>
+</div>
+
+<!-- ===== BURNOUT ===== -->
+<div id="burnout" class="panel">
+  <h2>Coach workload &amp; sustainability</h2>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="band a">
+      <div class="mh mh-a">Model A — 8 calls/day</div>
+      <div class="pr"><span class="lb">Calls per day</span><span class="vl">8</span></div>
+      <div class="pr"><span class="lb">Scheduled slot (30 min + 15 overhead)</span><span class="vl">45 min</span></div>
+      <div class="pr"><span class="lb">Pure call time/day</span><span class="vl" style="color:var(--red)">6.0 hrs</span></div>
+      <div class="pr"><span class="lb">Admin + office hours</span><span class="vl">1.5–2 hrs</span></div>
+      <div class="pr"><span class="lb">Total workday estimate</span><span class="vl" style="color:var(--red)">7.5–8+ hrs</span></div>
+      <div class="pr"><span class="lb">Recovery between calls</span><span class="vl" style="color:var(--red)">Near zero</span></div>
+      <div class="pr"><span class="lb">Emotional load</span><span class="vl" style="color:var(--red)">Very high</span></div>
+      <div class="pr tot"><span class="lb">Burnout timeline est.</span><span class="vl r">3–6 months</span></div>
+    </div>
+    <div class="band b">
+      <div class="mh mh-b">Model B — 5–6 calls/day</div>
+      <div class="pr"><span class="lb">Calls per day</span><span class="vl">5–6</span></div>
+      <div class="pr"><span class="lb">Scheduled slot (30 min + 15 overhead)</span><span class="vl">45 min</span></div>
+      <div class="pr"><span class="lb">Pure call time/day</span><span class="vl" style="color:var(--green)">3.75–4.5 hrs</span></div>
+      <div class="pr"><span class="lb">Admin + office hours</span><span class="vl">1.5–2 hrs</span></div>
+      <div class="pr"><span class="lb">Total workday estimate</span><span class="vl" style="color:var(--green)">5.5–6.5 hrs</span></div>
+      <div class="pr"><span class="lb">Recovery between calls</span><span class="vl" style="color:var(--green)">Built into blocks</span></div>
+      <div class="pr"><span class="lb">Emotional load</span><span class="vl" style="color:var(--green)">High but managed</span></div>
+      <div class="pr tot"><span class="lb">Burnout timeline est.</span><span class="vl g">12–24+ months</span></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="sbox r">
+      <div class="sbox-title">Hidden cost of one coach replacement (Model A risk)</div>
+      <div class="pr"><span class="lb">Recruiting + gap coverage</span><span class="vl">$3K–$6K</span></div>
+      <div class="pr"><span class="lb">Onboarding — 6 weeks lost capacity</span><span class="vl">$4K–$8K</span></div>
+      <div class="pr"><span class="lb">Client disruption / churn risk</span><span class="vl">$4K–$12K</span></div>
+      <div class="pr tot"><span class="lb">Estimated total per event</span><span class="vl r">$11K–$26K</span></div>
+    </div>
+    <div class="sbox g">
+      <div class="sbox-title">Model B sustainability premium</div>
+      <div class="pr"><span class="lb">Extra coaches vs Model A</span><span class="vl" id="bo-extra">0</span></div>
+      <div class="pr"><span class="lb">Extra payroll/month</span><span class="vl" id="bo-pay">$0</span></div>
+      <div class="pr"><span class="lb">Extra client bonuses/month</span><span class="vl" id="bo-bonus">$0</span></div>
+      <div class="pr"><span class="lb">Annual extra investment</span><span class="vl" id="bo-annual">~$0</span></div>
+      <div class="pr"><span class="lb">Replacements avoided (est./yr)</span><span class="vl">2–4 events</span></div>
+      <div class="pr tot"><span class="lb">Turnover cost avoided</span><span class="vl g">$22K–$104K/yr</span></div>
+    </div>
+  </div>
+  <div class="sbox" style="margin-top:12px">
+    <div class="sbox-title">The real math on sustainability</div>
+    <p>Two coach replacements in Model A costs $22K–$52K — potentially more than the entire annual extra payroll of Model B. Coaches who stay get better. Better coaches produce better client outcomes. Better outcomes produce better testimonials, higher retention, and more package 2 and 3 conversions. Sustainability isn't just the ethical choice — it's often the more profitable long-term choice.</p>
+  </div>
+</div>
+
+</div><!-- .container -->
+
+<script>
+const el=id=>document.getElementById(id);
+function syncNum(nId,rId,mn,mx){let v=+el(nId).value;v=Math.max(mn,Math.min(mx,v));el(rId).value=v;}
+function show(tab,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));el(tab).classList.add('on');btn.classList.add('on');calc();}
+function fmt(n,sh){const a=Math.abs(n),p=n<0?'-$':'$';if(sh){if(a>=1e6)return p+(a/1e6).toFixed(2)+'M';if(a>=1000)return p+Math.round(a/1000)+'K';}return p+Math.round(a).toLocaleString();}
+function fmtS(n){return(n>=0?'+$':'-$')+Math.round(Math.abs(n)).toLocaleString();}
+function pct(n){return Math.round(n)+'%';}
+function clr(n){return n>=0?'g':'r';}
+function gv(id){return+el(id).value;}
+function st(id,v){el(id).textContent=v;}
+
+function buildPnl(clients,baseP,p1P,p2P,p3P,allinP,p1r,p2r,p3r,allinR,adSpend,closerPct,setters,setHrs,setRate,admins,admHrs,admRate,ownerDraw,hcPay,platform,misc,nC,cBase,actPC){
+  const p1c=Math.round(clients*p1r),allinC=Math.round(clients*allinR);
+  const p2c=Math.round(p1c*p2r),p3c=Math.round(p2c*p3r);
+  const baseRev=clients*baseP,p1Rev=p1c*p1P,p2Rev=p2c*p2P,p3Rev=p3c*p3P,allinRev=allinC*allinP;
+  const totalRev=baseRev+p1Rev+p2Rev+p3Rev+allinRev;
+  const coachPay=nC*cBase,clientBonus=nC*actPC*10,coachComm=(p2Rev+p3Rev)*0.10;
+  const closerComm=(baseRev+p1Rev+allinRev)*(closerPct/100);
+  const setCost=setters*setHrs*setRate*22,admCost=admins*admHrs*admRate*22;
+  const totalCost=adSpend+coachPay+clientBonus+coachComm+closerComm+setCost+admCost+ownerDraw+hcPay+platform+misc;
+  const net=totalRev-totalCost,margin=totalRev>0?net/totalRev*100:0;
+  const rows=[
+    {l:'Base program ('+clients+' × '+fmt(baseP)+')',v:fmt(baseRev)},
+    {l:'Pkg 1 get started ('+p1c+' × '+fmt(p1P)+')',v:fmt(p1Rev)},
+    {l:'Pkg 2 stay strong ('+p2c+' × '+fmt(p2P)+')',v:fmt(p2Rev)},
+    {l:'Pkg 3 live strong ('+p3c+' × '+fmt(p3P)+')',v:fmt(p3Rev)},
+    {l:'All-in coaching ('+allinC+' × '+fmt(allinP)+')',v:fmt(allinRev)},
+    {l:'TOTAL REVENUE',v:fmt(totalRev),t:true,c:'g',g:true},
+    {l:'Facebook ad spend',v:'-'+fmt(adSpend)},
+    {l:'Coaches ('+nC+' × '+fmt(cBase)+')',v:'-'+fmt(coachPay)},
+    {l:'Active client bonuses ('+nC+'×'+actPC+'×$10)',v:'-'+fmt(clientBonus)},
+    {l:'Coach commissions (pkgs 2+3 @ 10%)',v:'-'+fmt(coachComm)},
+    {l:'Closer commissions (base+p1+allin @ '+closerPct+'%)',v:'-'+fmt(closerComm)},
+    {l:'Setters ('+setters+'×'+setHrs+'h×$'+setRate+'×22d)',v:'-'+fmt(setCost)},
+    {l:'Admin ('+admins+'×'+admHrs+'h×$'+admRate+'×22d)',v:'-'+fmt(admCost)},
+    {l:'Owner draw',v:'-'+fmt(ownerDraw)},
+    {l:'Head coach salary',v:'-'+fmt(hcPay)},
+    {l:'Platform + tools',v:'-'+fmt(platform)},
+    {l:'Misc / contingency',v:'-'+fmt(misc)},
+    {l:'TOTAL COSTS',v:'-'+fmt(totalCost),t:true,c:'r',g:true},
+    {l:'NET PROFIT / LOSS',v:fmtS(net)+' ('+pct(margin)+')',t:true,c:clr(net),g:true},
+  ];
+  let html='';
+  rows.forEach(r=>{html+=`<div class="pr${r.t?' tot':''}"><span class="lb">${r.l}</span><span class="vl${r.c?' '+r.c:''}">${r.v}</span></div>${r.g?'<div class="pr gap"></div>':''}`;});
+  return{html,totalRev,net,margin};
+}
+
+function calc(){
+  const baseP=gv('p-base'),p1P=gv('p-p1'),p2P=gv('p-p2'),p3P=gv('p-p3'),allinP=gv('p-allin');
+  st('dp-base',fmt(baseP));st('dp-base-c',fmt(baseP*.1));
+  st('dp-p1',fmt(p1P));st('dp-p1-c',fmt(p1P*.1));
+  st('dp-p2',fmt(p2P));st('dp-p2-c',fmt(p2P*.1));
+  st('dp-p3',fmt(p3P));st('dp-p3-c',fmt(p3P*.1));
+  st('dp-allin',fmt(allinP));st('dp-allin-c',fmt(allinP*.1));
+  const combined=p1P+p2P+p3P,saving=combined-allinP;
+  st('dp-allin-sep',fmt(combined));
+  const sEl=el('dp-allin-status');
+  if(saving>0){sEl.textContent='Saves client '+fmt(saving)+' ✓';sEl.style.color='var(--green)';}
+  else if(saving===0){sEl.textContent='Same price as buying separately';sEl.style.color='var(--amber)';}
+  else{sEl.textContent='⚠️ All-in costs MORE than buying separately — fix pricing';sEl.style.color='var(--red)';}
+  st('ps-combined',fmt(combined));
+  const svEl=el('ps-saving');svEl.textContent=fmt(Math.abs(saving));svEl.className='tv '+(saving>0?'g':saving<0?'r':'a');
+  st('ps-max',fmt(baseP+combined));st('ps-cmax',fmt(baseP*.1+allinP*.1));
+
+  const adSpend=gv('s-ads');el('n-ads').value=adSpend;
+  const roas=gv('s-roas')/100,adRev=adSpend*roas,adPL=adRev-adSpend;
+  st('o-ads',fmt(adSpend));st('o-roas',roas.toFixed(2)+'×');st('o-adrev',fmt(adRev));
+  st('o-adpl',(adPL>=0?'+':'')+fmt(adPL,true));el('o-adpl').style.color=adPL>=0?'var(--green)':'var(--amber)';
+  const rPct=Math.min(100,(roas-1.0)*100),rFill=el('roas-fill'),rLbl=el('roas-label');
+  rFill.style.width=Math.max(2,rPct)+'%';
+  if(roas<1.2){rFill.style.background='var(--red)';rLbl.textContent='Below break-even';rLbl.style.color='var(--red)';}
+  else if(roas<1.5){rFill.style.background='var(--amber)';rLbl.textContent='Marginal';rLbl.style.color='var(--amber)';}
+  else if(roas<1.8){rFill.style.background='#5a9e2f';rLbl.textContent='Healthy';rLbl.style.color='var(--green)';}
+  else{rFill.style.background='var(--green)';rLbl.textContent='Strong';rLbl.style.color='var(--green)';}
+  st('t-ads',fmt(adSpend,true));st('t-adrev',fmt(adRev,true));
+  const clients=gv('s-clients');el('n-clients').value=clients;
+  const cac=clients>0?adSpend/clients:0,baseRevT=clients*baseP;
+  st('o-clients',clients);st('o-cac',fmt(cac));st('o-baserev',fmt(baseRevT));st('t-cac',fmt(cac,true));
+  const adPlEl=el('t-adpl');adPlEl.textContent=(adPL>=0?'+':'')+fmt(adPL,true);adPlEl.className='tv '+(adPL>=0?'g':'a');
+
+  const setRate=gv('s-set-rate'),admRate=gv('s-adm-rate'),closerPct=gv('s-closer-pct');
+  el('n-set-rate').value=setRate;el('n-adm-rate').value=admRate;
+  st('o-set-rate','$'+setRate+'/hr');st('o-adm-rate','$'+admRate+'/hr');st('o-closer-pct',closerPct+'%');
+  const setters=gv('s-setters'),setHrs=gv('s-sethrs'),admins=gv('s-admins'),admHrs=gv('s-admhrs');
+  st('o-setters',setters);st('o-sethrs',setHrs+' hrs');st('o-admins',admins);st('o-admhrs',admHrs+' hrs');
+  const ownerDraw=gv('s-owner'),hcPay=gv('s-hc'),platform=gv('s-platform'),misc=gv('s-misc');
+  el('n-owner').value=ownerDraw;
+  st('o-owner',fmt(ownerDraw));st('o-hc',fmt(hcPay));st('o-platform',fmt(platform));st('o-misc',fmt(misc));
+  const setCost=setters*setHrs*setRate*22,admCost=admins*admHrs*admRate*22,fixedOH=ownerDraw+hcPay+platform+misc;
+  st('st-set',fmt(setCost,true));st('st-adm',fmt(admCost,true));st('st-fix',fmt(fixedOH,true));st('st-tot',fmt(adSpend+setCost+admCost+fixedOH,true));
+
+  const p1r=gv('s-p1r')/100,p2r=gv('s-p2r')/100,p3r=gv('s-p3r')/100,allinR=gv('s-allinr')/100;
+  st('o-p1r',Math.round(p1r*100)+'%');st('o-p2r',Math.round(p2r*100)+'%');st('o-p3r',Math.round(p3r*100)+'%');st('o-allinr',Math.round(allinR*100)+'%');
+  const p1c=Math.round(clients*p1r),allinC=Math.round(clients*allinR),p2c=Math.round(p1c*p2r),p3c=Math.round(p2c*p3r);
+  st('o-p1c',p1c);st('o-p2c',p2c);st('o-p3c',p3c);st('o-allinc',allinC);
+  const p1Rev=p1c*p1P,p2Rev=p2c*p2P,p3Rev=p3c*p3P,allinRev=allinC*allinP,coachRevT=p1Rev+p2Rev+p3Rev+allinRev;
+  const closerCommT=(baseRevT+p1Rev+allinRev)*(closerPct/100),coachCommT=(p2Rev+p3Rev)*0.10,arpc=clients>0?(baseRevT+coachRevT)/clients:0;
+  st('at-p1r',fmt(p1Rev,true));st('at-p2r',fmt(p2Rev,true));st('at-p3r',fmt(p3Rev,true));st('at-allinr',fmt(allinRev,true));
+  st('at-tot',fmt(coachRevT,true));st('at-cc',fmt(closerCommT,true));st('at-coc',fmt(coachCommT,true));st('at-arpc',fmt(arpc));
+
+  const aN=gv('a-n'),aBase=gv('a-base'),aAct=gv('a-act');
+  st('oa-n',aN);st('oa-base',fmt(aBase));st('oa-act',aAct);
+  st('oa-cap',aN*aAct+' active clients');st('oa-calls',aN*8+' calls/day');
+  const bN=gv('b-n'),bBase=gv('b-base'),bAct=gv('b-act');
+  st('ob-n',bN);st('ob-base',fmt(bBase));st('ob-act',bAct);
+  st('ob-cap',bN*bAct+' active clients');st('ob-calls',bN*6+' calls/day');
+
+  const A=buildPnl(clients,baseP,p1P,p2P,p3P,allinP,p1r,p2r,p3r,allinR,adSpend,closerPct,setters,setHrs,setRate,admins,admHrs,admRate,ownerDraw,hcPay,platform,misc,aN,aBase,aAct);
+  const B=buildPnl(clients,baseP,p1P,p2P,p3P,allinP,p1r,p2r,p3r,allinR,adSpend,closerPct,setters,setHrs,setRate,admins,admHrs,admRate,ownerDraw,hcPay,platform,misc,bN,bBase,bAct);
+  el('pnl-a').innerHTML=A.html;el('pnl-b').innerHTML=B.html;
+
+  const anEl=el('ch-anet');anEl.textContent=fmtS(A.net);anEl.className='tv '+clr(A.net);
+  const amEl=el('ch-amarg');amEl.textContent=pct(A.margin);amEl.className='tv '+clr(A.net);
+  const bnEl=el('ch-bnet');bnEl.textContent=fmtS(B.net);bnEl.className='tv '+clr(B.net);
+  const bmEl=el('ch-bmarg');bmEl.textContent=pct(B.margin);bmEl.className='tv '+clr(B.net);
+
+  const diff=B.net-A.net;
+  let vc='sbox a',vt='',vp='';
+  if(A.net<0&&B.net<0){vc='sbox r';vt='Neither model is profitable at these settings';vp='Fastest fixes: raise the base program price, increase attach rates, or reduce ad spend. Try bumping pkg 1 attach to 35%+ or adding more coaches to generate more coaching revenue.';}
+  else if(A.net>=0&&B.net<0){vc='sbox a';vt='Model A profitable · Model B needs adjustment';vp='Model B needs higher attach rates or more coaching clients per coach to cover its cost structure.';}
+  else if(A.net<0&&B.net>=0){vc='sbox a';vt='Model B profitable · Model A is not — check inputs';vp='Unusual result. Verify Model A settings.';}
+  else if(diff>5000){vc='sbox g';vt='Model B is more profitable by '+fmt(diff,true)+'/month';vp='More coaching clients per system lifts upsell revenue enough to outweigh extra payroll. Sustainable and more profitable.';}
+  else if(diff<-5000){vc='sbox a';vt='Model A is more profitable by '+fmt(Math.abs(diff),true)+'/month';vp='Model A wins on paper — but factor in $11K–$26K per coach turnover event. Model B\'s sustainability premium often breaks even within 6–12 months.';}
+  else{vc='sbox g';vt='Both models produce similar profit (within '+fmt(Math.abs(diff),true)+')';vp='At this level of similarity, choose Model B. Coach retention and outcome quality are worth the small difference.';}
+  el('pnl-verdict').innerHTML=`<div class="${vc}"><div class="sbox-title">${vt}</div><p>${vp}</p></div>`;
+
+  const aCoachComm=aN>0?(p2Rev+p3Rev)*0.10/aN:0;
+  const bCoachComm=bN>0?(p2Rev+p3Rev)*0.10/bN:0;
+  const aBonus=aAct*10,aTot=aBase+aBonus+aCoachComm;
+  const bBonus=bAct*10,bTot=bBase+bBonus+bCoachComm;
+  const aHrly=aTot/165,bHrly=bTot/132;
+
+  st('cp-a-base',fmt(aBase));st('cp-a-act',aAct);st('cp-a-bonus',fmt(aBonus));
+  st('cp-a-comm',fmt(aCoachComm)+'*');st('cp-a-total',fmt(aTot));
+  st('cp-a-annual',fmt(aTot*12));st('cp-a-hrly','$'+aHrly.toFixed(2)+'/hr');
+  st('cp-b-base',fmt(bBase));st('cp-b-act',bAct);st('cp-b-bonus',fmt(bBonus));
+  st('cp-b-comm',fmt(bCoachComm)+'*');st('cp-b-total',fmt(bTot));
+  st('cp-b-annual',fmt(bTot*12));st('cp-b-hrly','$'+bHrly.toFixed(2)+'/hr');
+
+  const payDiff=aTot-bTot;
+  const trows=[
+    ['Base salary',fmt(aBase),fmt(bBase),null],
+    ['Active client bonus',fmt(aBonus)+' ('+aAct+' clients)',fmt(bBonus)+' ('+bAct+' clients)',null],
+    ['Est. upsell commission*',fmt(aCoachComm),fmt(bCoachComm),null],
+    ['Total monthly',fmt(aTot),fmt(bTot),'pay'],
+    ['Annualized',fmt(aTot*12),fmt(bTot*12),null],
+    ['Effective hourly','$'+aHrly.toFixed(2)+'/hr (165h/mo)','$'+bHrly.toFixed(2)+'/hr (132h/mo)','hrly'],
+    ['Calls per day','8','5–6',null],
+    ['Workday length','7.5–8+ hrs','5.5–6.5 hrs',null],
+    ['Burnout risk','High (3–6 mo)','Low (12–24+ mo)',null],
+  ];
+  let tbody='';
+  trows.forEach((r,i)=>{
+    const isTot=i===3;
+    let note='';
+    if(isTot&&r[3]==='pay'){
+      if(payDiff>0)note='<br><span style="font-size:10px;color:var(--amber)">Model A pays $'+Math.round(payDiff)+'/mo more in raw dollars</span>';
+      else if(payDiff<0)note='<br><span style="font-size:10px;color:var(--blue)">Model B pays $'+Math.round(Math.abs(payDiff))+'/mo more</span>';
+      else note='<br><span style="font-size:10px;color:var(--green)">Equal total pay</span>';
+    }
+    if(i===5&&r[3]==='hrly'){
+      const hd=bHrly-aHrly;
+      if(hd>0)note='<br><span style="font-size:10px;color:var(--green)">Model B pays $'+hd.toFixed(2)+'/hr more effectively</span>';
+    }
+    tbody+=`<tr><td style="${isTot?'font-weight:700':''}${i===8?';color:var(--green)':''}">${r[0]}${note}</td><td class="col-a" style="${isTot?'font-weight:700':''}">${r[1]}</td><td class="col-b" style="${isTot?'font-weight:700':''}">${r[2]}</td></tr>`;
+  });
+  tbody+=`<tr><td colspan="3" style="font-size:10px;color:var(--t2);padding-top:8px">* Upsell commissions are estimated by dividing the total coach commission pool equally across all coaches. Actual commissions vary by individual performance.</td></tr>`;
+  el('salary-tbody').innerHTML=tbody;
+
+  const extra=Math.max(0,bN-aN),extraPay=extra*bBase,extraBonus=extra*bAct*10;
+  st('bo-extra',extra);st('bo-pay',fmt(extraPay));st('bo-bonus',fmt(extraBonus));st('bo-annual','~'+fmt((extraPay+extraBonus)*12,true));
+}
+calc();
+</script>
+</body>
+</html>
